@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>My Eternal Craving 🩸</title>
+    <style>
+        /* --- 1. DARK ROMANTIC ATMOSPHERE --- */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Cinzel', 'Times New Roman', serif;
+            /* Changed from overflow: hidden to allow scrolling */
+            overflow-x: hidden; 
+            overflow-y: auto;
+            background: radial-gradient(circle at center, #2e0000 0%, #000000 85%);
+            /* Use min-height instead of fixed height to allow scrolling */
+            min-height: 100vh; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: #d1d1d1;
+            perspective: 1000px;
+        }
+
+        /* Animated Red Smoke/Mist */
+        body::before {
+            content: "";
+            position: fixed; /* Fixed so it doesn't scroll away */
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://raw.githubusercontent.com/SochavaAG/example-assets/master/fog.png');
+            background-size: cover;
+            opacity: 0.15;
+            animation: smokeMove 20s infinite linear;
+            z-index: -1; /* Behind everything */
+            pointer-events: none;
+        }
+
+        .container {
+            width: 90%; /* Wider on mobile */
+            max-width: 700px;
+            position: relative;
+            z-index: 10;
+            padding: 20px 0; /* Add vertical breathing room */
+        }
+
+        /* --- 2. TYPOGRAPHY & BOXES --- */
+        h1 {
+            color: #ff0033;
+            text-shadow: 0 0 20px rgba(255, 0, 51, 0.6);
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            line-height: 1.2;
+        }
+
+        /* The Card Style */
+        .glass-card {
+            background: rgba(10, 0, 0, 0.85);
+            padding: 30px;
+            border: 1px solid #4a0010;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.9), inset 0 0 20px rgba(50, 0, 10, 0.5);
+            border-radius: 10px;
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        p {
+            color: #ccc;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            font-style: italic;
+        }
+
+        /* Blurred Text for Teasing */
+        .blur-text {
+            filter: blur(8px);
+            cursor: pointer;
+            transition: filter 1.5s ease;
+            user-select: none;
+            padding: 10px;
+        }
+        .blur-text:hover, .blur-text.revealed {
+            filter: blur(0);
+        }
+
+        /* Buttons */
+        .btn {
+            background: transparent;
+            border: 2px solid #ff0033;
+            padding: 15px 30px;
+            color: #ff0033;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.5s ease;
+            margin-top: 25px;
+            font-family: 'Cinzel', serif;
+            box-shadow: 0 0 10px rgba(255, 0, 51, 0.2);
+            width: 100%; /* Full width on mobile feels better */
+            max-width: 300px;
+        }
+
+        .btn:hover {
+            background: #ff0033;
+            color: black;
+            box-shadow: 0 0 40px rgba(255, 0, 51, 0.8);
+        }
+
+        /* --- 3. ANIMATIONS & ELEMENTS --- */
+        .page { display: none; animation: fadeIn 1.5s ease-in-out; width: 100%; }
+        .page.active { display: block; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Love Bird */
+        .love-bird {
+            font-size: 60px;
+            position: absolute;
+            left: -100px; top: -50px;
+            transition: all 2.5s ease-in-out;
+            filter: drop-shadow(0 0 10px red);
+            opacity: 0.8;
+            z-index: 20;
+        }
+        .bird-perch { left: 80%; top: -60px; transform: scale(0.9); }
+        .bird-leave { left: 120%; top: -100px; opacity: 0; }
+
+        /* Roses */
+        .rose-icon {
+            font-size: 50px;
+            display: inline-block;
+            animation: float 4s infinite ease-in-out;
+            filter: drop-shadow(0 0 15px #ff0033);
+            margin: 0 5px;
+        }
+
+        /* Butterfly */
+        .butterfly {
+            font-size: 70px;
+            position: fixed;
+            top: 50%; left: -150px;
+            opacity: 0; z-index: 100;
+            filter: drop-shadow(0 0 20px #990033);
+        }
+        .butterfly-anim { animation: flyTease 8s forwards; }
+
+        /* Video Frame - Responsive Fix */
+        .video-frame {
+            width: 100%;
+            max-width: 100%;
+            height: auto; /* Maintains aspect ratio */
+            border: 1px solid #ff0033;
+            box-shadow: 0 0 30px rgba(255, 0, 51, 0.2);
+            margin-top: 20px;
+            border-radius: 5px;
+        }
+
+        /* Ring & Final Scene */
+        .ring-container {
+            position: relative; /* Changed from absolute to flow naturally */
+            margin: 40px auto;
+            transition: all 1.5s ease-in-out;
+            z-index: 50;
+        }
+        /* Mobile adjustment: Fade out ring instead of moving it off screen strictly */
+        .move-left { transform: scale(0); opacity: 0; height: 0; margin: 0; }
+        
+        .ring-visual {
+            font-size: 80px;
+            animation: pulseRing 3s infinite;
+            filter: drop-shadow(0 0 20px white);
+        }
+        
+        .final-content {
+            display: none; /* Hidden initially */
+            opacity: 0; 
+            transition: opacity 2s ease 0.5s;
+        }
+        .show-content { display: block; opacity: 1; }
+
+        /* Keyframes */
+        @keyframes float { 0%, 100% {transform: translateY(0);} 50% {transform: translateY(-10px);} }
+        @keyframes smokeMove { 0% {background-position: 0 0;} 100% {background-position: 100% 0;} }
+        @keyframes flyTease {
+            0% { left: -10%; top: 80%; opacity: 0; }
+            20% { opacity: 1; }
+            50% { left: 50%; top: 40%; transform: scale(1.2) rotate(10deg); }
+            100% { left: 110%; top: 10%; opacity: 0; }
+        }
+        @keyframes pulseRing { 0% {transform: scale(1);} 50% {transform: scale(1.1);} 100% {transform: scale(1);} }
+
+        /* --- MOBILE SPECIFIC FIXES --- */
+        @media (max-width: 768px) {
+            body {
+                align-items: flex-start; /* Aligns top so scrolling works properly */
+                padding-top: 40px;
+            }
+            .container {
+                width: 88%;
+            }
+            h1 { font-size: 1.8rem; }
+            p { font-size: 1rem; }
+            .glass-card { padding: 20px; }
+            
+            .love-bird { font-size: 50px; }
+            .bird-perch { left: 75%; top: -40px; }
+            
+            /* Stack the final page content nicely */
+            .final-content { 
+                position: relative; 
+                top: auto; right: auto; transform: none; 
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <div id="page1" class="page active">
+            <div class="glass-card">
+                <h1>Confidential</h1>
+                <p>What lies inside is for your eyes only.</p>
+                <div style="font-size:70px; cursor:pointer; margin-top:20px; animation:float 3s infinite;" onclick="goToPage(2)">🔒</div>
+                <p style="font-size:0.8rem; margin-top:10px; opacity:0.6;">(Touch lock to unlock)</p>
+            </div>
+        </div>
+
+        <div id="page2" class="page">
+            <div id="bird" class="love-bird">🕊️</div>
+            
+            <h1>The Scent of Desire</h1>
+            <div id="roses" style="opacity:0; transition:opacity 3s;">
+                <span class="rose-icon">🌹</span>
+                <span class="rose-icon">💋</span>
+                <span class="rose-icon">🌹</span>
+            </div>
+            
+            <div class="glass-card" style="margin-top:20px;">
+                <p id="bird-msg" style="display:none;">
+                    "I am watching you... <br>
+                    Every breath you take captivates me."
+                </p>
+            </div>
+            
+            <button id="accept-rose" class="btn" style="display:none;" onclick="birdFlyAway()">Surrender to Me</button>
+        </div>
+
+        <div id="page3" class="page">
+            <div id="butterfly" class="butterfly">🦋</div>
+            <h1>Close Your Eyes...</h1>
+            <p>Imagine my hands, my voice, my presence...</p>
+        </div>
+
+        <div id="page4" class="page">
+            <div class="glass-card">
+                <h1>My Dark Addiction</h1>
+                <p style="font-size: 0.9rem; color:#888; margin-bottom:15px;">(Tap the text below)</p>
+                
+                <p class="blur-text" onclick="this.classList.add('revealed')">
+                    "I don't just love you, I crave you. <br><br>
+                    You are the fire in my veins. <br>
+                    I want to be the reason you smile, the reason you shiver, and the only one you ever need. <br><br>
+                    Let me worship you, tonight and forever."
+                </p>
+
+                <button class="btn" onclick="goToPage(5)">I Want You Too</button>
+            </div>
+        </div>
+
+        <div id="page5" class="page">
+            <h1>The Eternal Vow 💍</h1>
+            
+            <video class="video-frame" controls playsinline>
+                <source src="my_video.mp4" type="video/mp4">
+                Your browser does not support video.
+            </video>
+
+            <div class="glass-card" style="margin-top: 20px; text-align:left;">
+                <p>
+                    "Happy Purpose Day, my love! 💍 <br><br>
+                    Aaj ke din main tumse ek promise karna chahta hoon.
+                    Mera love sirf words mein nahi, mere har touch mein, meri har look mein dikhega.
+                    <br><br>
+                    Tum meri 'Obsession' ho. Will you be mine forever?"
+                </p>
+            </div>
+
+            <button class="btn" onclick="acceptProposal()">Yes, I am Yours 💍</button>
+        </div>
+
+        <div id="page6" class="page">
+            
+            <div id="ringContainer" class="ring-container">
+                <div class="ring-visual">💍</div>
+                <button id="foreverBtn" class="btn" style="background:black; margin-top:20px;" onclick="moveRingToSide()">
+                    Seal The Bond
+                </button>
+            </div>
+
+            <div id="finalContent" class="final-content">
+                <h1 style="color: #ff0033;">Bound Together ❤️</h1>
+                
+                <video class="video-frame" autoplay loop muted playsinline>
+                    <source src="ai_clip.mp4" type="video/mp4">
+                </video>
+                
+                <div class="glass-card" style="margin-top:20px;">
+                    <p>
+                        You are mine.<br>
+                        And I am yours.<br>
+                        Forever. 🌍🩸
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        function goToPage(pageNumber) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.getElementById('page' + pageNumber).classList.add('active');
+            
+            // Scroll to top when changing pages on mobile
+            window.scrollTo({top: 0, behavior: 'smooth'});
+
+            if (pageNumber === 2) setTimeout(startBirdAnimation, 500);
+            if (pageNumber === 3) startButterfly();
+        }
+
+        // --- BIRD ANIMATION ---
+        function startBirdAnimation() {
+            const bird = document.getElementById('bird');
+            bird.classList.add('bird-perch'); 
+            
+            setTimeout(() => {
+                document.getElementById('roses').style.opacity = '1';
+                document.getElementById('bird-msg').style.display = 'block';
+                document.getElementById('accept-rose').style.display = 'inline-block';
+            }, 2500);
+        }
+
+        function birdFlyAway() {
+            const bird = document.getElementById('bird');
+            bird.classList.remove('bird-perch');
+            bird.classList.add('bird-leave');
+            setTimeout(() => goToPage(3), 1500);
+        }
+
+        // --- BUTTERFLY ---
+        function startButterfly() {
+            document.getElementById('butterfly').classList.add('butterfly-anim');
+            setTimeout(() => goToPage(4), 7000); 
+        }
+
+        // --- PROPOSAL ---
+        function acceptProposal() {
+            goToPage(6);
+            createConfetti();
+        }
+
+        function moveRingToSide() {
+            const btn = document.getElementById('foreverBtn');
+            btn.style.opacity = '0';
+            setTimeout(() => btn.style.display = 'none', 500);
+
+            // On mobile, we just hide the ring logic and show content
+            document.getElementById('ringContainer').classList.add('move-left');
+            document.getElementById('finalContent').classList.add('show-content');
+            setTimeout(createConfetti, 1000);
+        }
+
+        // --- DARK CONFETTI ---
+        function createConfetti() {
+            const colors = ['#ff0033', '#440000', '#ffffff', '#000000'];
+            for(let i=0; i<60; i++) {
+                const conf = document.createElement('div');
+                conf.innerText = ['❤️', '🔥', '💋', '💍'][Math.floor(Math.random() * 4)];
+                conf.style.position = 'fixed';
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.top = '-10vh';
+                conf.style.fontSize = Math.random() * 25 + 15 + 'px';
+                conf.style.color = colors[Math.floor(Math.random() * colors.length)];
+                conf.style.transition = 'top 4s linear, transform 4s ease';
+                conf.style.zIndex = '9999';
+                document.body.appendChild(conf);
+
+                setTimeout(() => {
+                    conf.style.top = '110vh';
+                    conf.style.transform = `rotate(${Math.random() * 720}deg)`;
+                }, 100);
+                setTimeout(() => conf.remove(), 4500);
+            }
+        }
+    </script>
+</body>
+</html>
